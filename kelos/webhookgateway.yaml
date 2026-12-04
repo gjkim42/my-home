@@ -1,0 +1,10 @@
+apiVersion: kelos.dev/v1alpha2
+kind: WebhookGateway
+metadata:
+  name: my-home
+spec:
+  github:
+    secretRef:
+      name: my-home-webhook
+    credentialsRef:
+      name: my-home-github
