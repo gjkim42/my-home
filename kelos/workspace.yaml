@@ -1,0 +1,9 @@
+apiVersion: kelos.dev/v1alpha2
+kind: Workspace
+metadata:
+  name: my-home
+spec:
+  repo: https://github.com/gjkim42/my-home.git
+  ref: main
+  secretRef:
+    name: my-home-github

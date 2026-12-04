@@ -1,0 +1,51 @@
+apiVersion: kelos.dev/v1alpha2
+kind: SessionSpawner
+metadata:
+  name: my-home-workers
+spec:
+  when:
+    githubWebhook:
+      repository: gjkim42/my-home
+      gatewayRef:
+        name: my-home
+      events:
+        - issue_comment
+      filters:
+        - event: issue_comment
+          action: created
+          commentOn: Issue
+          state: open
+          author: gjkim42
+          bodyPattern: '(?m)^/kelos pick-up[ \t]*\r?$'
+  sessionTemplate:
+    worker:
+      type: codex
+      model: gpt-6.2-astra
+      effort: xhigh
+      credentials:
+        type: oauth
+        secretRef:
+          name: kelos-credentials
+      workspaceRef:
+        name: my-home
+      podOverrides:
+        env:
+          - name: GIT_AUTHOR_NAME
+            value: Gunju Kim
+          - name: GIT_AUTHOR_EMAIL
+            value: gjkim042@gmail.com
+          - name: GIT_COMMITTER_NAME
+            value: Gunju Kim
+          - name: GIT_COMMITTER_EMAIL
+            value: gjkim042@gmail.com
+    volumeClaimTemplate:
+      accessModes:
+        - ReadWriteOnce
+      resources:
+        requests:
+          storage: 10Gi
+    promptSuggestions: true
+    initialBranch: 'my-home-task-{{.Number}}'
+    initialPrompt: |
+      Read the issue and its discussion at {{.URL}}. Address the request on this
+      session's branch and open a pull request when the change is ready.
